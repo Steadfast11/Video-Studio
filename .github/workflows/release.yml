@@ -29,6 +29,39 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Build failed" }
           & .\installers\Video-Studio-Setup.exe --self-test
           if ($LASTEXITCODE -ne 0) { throw "Installer self-test failed" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test real Windows installation without WinGet
+        shell: pwsh
+        timeout-minutes: 22
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node tools/build-release.mjs "$env:GITHUB_REF_NAME"
+          if ($LASTEXITCODE -ne 0) { throw "Package build failed" }
+          $base = Join-Path $env:RUNNER_TEMP 'video-studio-base.zip'
+          curl.exe -fL --retry 3 "https://github.com/Steadfast11/Video-Studio/releases/download/v1.0.0/Video-Studio-Universal.zip" -o $base
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $base -Algorithm SHA256).Hash.ToLower() -ne 'e78ce0a9ad233f64f0440070a447424ea876befb3b71417602faa46c7a76b3c3') { throw "Base download failed verification" }
+          Expand-Archive -LiteralPath $base -DestinationPath $env:LOCALAPPDATA
+          $target = Join-Path $env:LOCALAPPDATA 'Video-Studio'
+          Copy-Item release-output/Video-Studio-update-manifest.json "$target/updates/.setup-manifest.json"
+          Copy-Item release-output/Video-Studio-update.json "$target/updates/.setup-package.json"
+          Push-Location $target
+          node -e "import('./updates/update.mjs').then(m=>{const f=require('node:fs');m.applyVerified(process.cwd(),f.readFileSync('updates/.setup-package.json'),JSON.parse(f.readFileSync('updates/.setup-manifest.json')))})"
+          if ($LASTEXITCODE -ne 0) { throw "Upgrade of actual base failed" }
+          Pop-Location
+          $env:STUDIO_FORCE_PORTABLE='1'
+          $env:STUDIO_SETUP_ONLY='1'
+          & .\installers\Video-Studio-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw "Native installer failed" }
+          if (!(Test-Path "$target/windows/runtime.local.json")) { throw "Setup did not write runtime settings" }
+          if (!(Test-Path "$target/.tools/node-v22.24.0-win-x64/node.exe")) { throw "Portable Node missing" }
+          if (!(Test-Path "$target/.tools/python312/python.exe")) { throw "Portable Python missing" }
+          if (!(Test-Path "$target/.tools/godot/Godot_v4.8-stable_win64_console.exe")) { throw "Portable Godot missing" }
+          Push-Location $target
+          & "$target/.tools/node-v22.24.0-win-x64/node.exe" windows/smoke-test.mjs
+          if ($LASTEXITCODE -ne 0) { throw "Backend smoke test failed" }
+          Pop-Location
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer

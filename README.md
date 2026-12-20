@@ -19,7 +19,7 @@ f=$(mktemp); curl -fL https://github.com/Steadfast11/Video-Studio/releases/lates
 
 **Direct downloads:** [Windows EXE](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe) · [macOS installer](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.zip)
 
-First setup downloads the ~790 MB asset bundle, installs missing tools using WinGet or Homebrew, and creates the Desktop launcher. Windows 10 requires version 1809 or newer and the Microsoft App Installer (WinGet) for automatic dependency installation; current Windows 10 updates are recommended. Approve normal OS installation prompts when asked. The installers are unsigned.
+First setup downloads the ~790 MB asset bundle, installs missing tools directly on Windows or using Homebrew on macOS, and creates the Desktop launcher. Windows 10 requires version 1809 or newer (no WinGet or Microsoft Store required); current Windows 10 updates are recommended. Approve normal OS installation prompts when asked. The installers are unsigned.
 
 ## Manual install / troubleshooting
 Download the **Video-Studio-Universal.zip** starter bundle from [Releases](https://github.com/Steadfast11/Video-Studio/releases/tag/v1.0.0) and extract the full archive in a writable directory. The source checkout alone does not contain the large 3D and sound asset bundle.
