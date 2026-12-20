@@ -25,8 +25,15 @@ if ! command -v brew >/dev/null && { ! command -v node >/dev/null || ! command -
 fi
 if ! node -e 'process.exit(+process.versions.node.split(".")[0]>=22?0:1)' 2>/dev/null; then brew install node@22; fi
 cd "$ROOT"
-node --input-type=module -e "import('./updates/update.mjs').then(async m=>{await m.stageRelease();m.applyStaged();})"
-if [[ ! -f macos/bootstrap.mjs ]]; then echo "Latest setup update could not be downloaded. Rerun later."; exit 1; fi
+if ! node -e "import('./updates/update.mjs').then(m=>process.exit(m.newer('1.0.3',require('./version.json').version)?1:0))"; then
+  echo "Getting verified setup update (no GitHub API required)..."
+  curl -fL --retry 2 'https://github.com/Steadfast11/Video-Studio/releases/download/v1.0.3/Video-Studio-update-manifest.json' -o updates/.setup-manifest.json
+  curl -fL --retry 2 'https://github.com/Steadfast11/Video-Studio/releases/download/v1.0.3/Video-Studio-update.json' -o updates/.setup-package.json
+  node -e "import('./updates/update.mjs').then(m=>{const f=require('node:fs');const a=JSON.parse(f.readFileSync('updates/.setup-manifest.json'));if(a.version!=='1.0.3')throw Error('Unexpected setup release');m.applyVerified(process.cwd(),f.readFileSync('updates/.setup-package.json'),a)})"
+  rm -f updates/.setup-manifest.json updates/.setup-package.json
+fi
+node --input-type=module -e "import('./updates/update.mjs').then(async m=>{await m.stageRelease();m.applyStaged();})" || true
+if [[ ! -f macos/bootstrap.mjs ]]; then echo "Required setup files are missing. Rerun setup."; exit 1; fi
 chmod +x Start-Video-Studio.command
 APP="$HOME/Desktop/Video Studio (Release).app"
 if [[ ! -e "$APP" ]]; then

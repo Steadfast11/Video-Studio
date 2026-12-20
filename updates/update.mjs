@@ -44,12 +44,14 @@ let checking=false;
 export async function stageRelease(root=defaultRoot){
  if(process.env.STUDIO_NO_UPDATE==='1'||checking)return null;checking=true;
  try{const current=JSON.parse(fs.readFileSync(path.join(root,'version.json'))).version;
- const r=await fetchJSON('https://api.github.com/repos/'+repo+'/releases/latest');
- const v=r.tag_name?.replace(/^v/,'');if(r.draft||r.prerelease||!versionOK(v)||!newer(v,current))return null;
- if(!r.assets?.some(a=>a.name==='Video-Studio-update.json')||!r.assets?.some(a=>a.name==='Video-Studio-update-manifest.json'))return null;
+ // Public release assets do not require the rate-limited GitHub REST API.
+ const latest='https://github.com/'+repo+'/releases/latest/download/';
+ const m=await fetchJSON(latest+'Video-Studio-update-manifest.json');
+ const v=m.version;if(typeof v!=='string'||!/^\d+\.\d+\.\d+$/.test(v)||!Number.isSafeInteger(m.size)||m.size<1||m.size>80*1024*1024||!(/^[a-f0-9]{64}$/).test(m.sha256))throw Error('Invalid release manifest');
+ if(!newer(v,current))return null;
  const dir=pendingPath(root);try{const m=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));if(m.version===v){verifyPackage(fs.readFileSync(path.join(dir,'package.json')),m,current);return v;}}catch{}
- const base='https://github.com/'+repo+'/releases/download/'+encodeURIComponent(r.tag_name)+'/';
- const m=await fetchJSON(base+'Video-Studio-update-manifest.json');if(m.version!==v||!Number.isSafeInteger(m.size)||m.size<1||m.size>80*1024*1024)throw Error('Invalid release manifest');
+ // The manifest version pins the package URL even if latest changes mid-download.
+ const base='https://github.com/'+repo+'/releases/download/v'+v+'/';
  const res=await fetch(base+'Video-Studio-update.json',{signal:AbortSignal.timeout(120000)});if(!res.ok)throw Error('Update download '+res.status);
  const reader=res.body.getReader(),chunks=[];let count=0;for(;;){const{done,value}=await reader.read();if(done)break;count+=value.length;if(count>m.size){await reader.cancel();throw Error('Oversized update');}chunks.push(Buffer.from(value));}
  const bytes=Buffer.concat(chunks);if(bytes.length!==m.size)throw Error('Incomplete update');verifyPackage(bytes,m,current);

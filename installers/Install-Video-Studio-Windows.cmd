@@ -28,10 +28,21 @@ if errorlevel 1 goto fail
 set "PATH=%ProgramFiles%\nodejs;%PATH%"
 :update
 cd /d "%VSROOT%"
-echo Getting latest verified update...
-node --input-type=module -e "import('./updates/update.mjs').then(async m=>{await m.stageRelease();m.applyStaged();})"
+rem Install a known-good minimum version directly; the base bundle has an older updater.
+node -e "import('./updates/update.mjs').then(m=>process.exit(m.newer('1.0.3',require('./version.json').version)?1:0))"
+if not errorlevel 1 goto latest
+echo Getting verified setup update (no GitHub API required)...
+curl.exe -fL --retry 2 "https://github.com/Steadfast11/Video-Studio/releases/download/v1.0.3/Video-Studio-update-manifest.json" -o "updates\.setup-manifest.json"
 if errorlevel 1 goto fail
-if not exist "%VSROOT%\windows\bootstrap.mjs" (echo Latest setup update could not be downloaded. Try again later. & goto fail)
+curl.exe -fL --retry 2 "https://github.com/Steadfast11/Video-Studio/releases/download/v1.0.3/Video-Studio-update.json" -o "updates\.setup-package.json"
+if errorlevel 1 goto fail
+node -e "import('./updates/update.mjs').then(m=>{const f=require('node:fs');const a=JSON.parse(f.readFileSync('updates/.setup-manifest.json'));if(a.version!=='1.0.3')throw Error('Unexpected setup release');m.applyVerified(process.cwd(),f.readFileSync('updates/.setup-package.json'),a)})"
+if errorlevel 1 goto fail
+del /q "updates\.setup-manifest.json" "updates\.setup-package.json"
+:latest
+echo Checking for newer updates (optional)...
+node --input-type=module -e "import('./updates/update.mjs').then(async m=>{await m.stageRelease();m.applyStaged();})"
+if not exist "%VSROOT%\windows\bootstrap.mjs" (echo Required setup files are missing. Rerun setup. & goto fail)
 if defined VS_BOOTSTRAP_EXE if not exist "%VSROOT%\VideoStudio.exe" copy /y "%VS_BOOTSTRAP_EXE%" "%VSROOT%\VideoStudio.exe" >nul
 powershell.exe -NoProfile -Command "$p=Join-Path ([Environment]::GetFolderPath('Desktop')) 'Video Studio.lnk'; $target=Join-Path $env:VSROOT 'VideoStudio.exe'; if(-not(Test-Path $target)){$target=Join-Path $env:VSROOT 'Start-Video-Studio.cmd'}; $w=New-Object -ComObject WScript.Shell; if(-not(Test-Path $p) -or $w.CreateShortcut($p).TargetPath -eq (Join-Path $env:VSROOT 'Start-Video-Studio.cmd')){$s=$w.CreateShortcut($p);$s.TargetPath=$target;$s.WorkingDirectory=$env:VSROOT;$s.Save()}"
 call "%VSROOT%\Start-Video-Studio.cmd"
