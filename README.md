@@ -1,31 +1,25 @@
 # Video Studio
 Local 3D physics and simulation video production studio. macOS (Apple Silicon) and Windows 11 x64. Original generation, rendering, editing, review, scheduling, analytics, and optional YouTube uploading. Runs on the computer, not a hosted web service.
 
-## Quick install — one command
+## Quick install
 
-Copy and paste **one** command for your operating system. The installer checks for Node.js, Python, FFmpeg/FFprobe, Godot and Chrome (or Edge on Windows), installs missing dependencies through WinGet or Homebrew, downloads and verifies Video Studio, and places a launcher on your Desktop. Approve normal OS installation prompts when asked.
+Copy and paste the command for your OS. It installs everything needed and adds Video Studio to your Desktop.
 
-### Windows 11 — PowerShell
-
-Open PowerShell and paste:
+### Windows (PowerShell)
 
 ```powershell
-$ErrorActionPreference='Stop'; $p=Join-Path $env:TEMP 'Video-Studio-Setup.exe'; Invoke-WebRequest -UseBasicParsing 'https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe' -OutFile $p; & $p
+$p="$env:TEMP\Video-Studio-Setup.exe"; iwr https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe -OutFile $p -ErrorAction Stop; & $p
 ```
 
-Or [download the Windows Setup.exe](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe) and double-click it. The installer is unsigned. A desktop shortcut points to the installed VideoStudio.exe.
-
-### macOS — Terminal
-
-Open Terminal and paste:
+### macOS (Terminal)
 
 ```bash
-p="$HOME/Downloads/Install-Video-Studio-macOS.command"; mkdir -p "$HOME/Downloads" && curl -fL --retry 2 'https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.command' -o "$p" && chmod +x "$p" && "$p"
+f=$(mktemp); curl -fL https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.command -o "$f" && zsh "$f"
 ```
 
-Or [download the Mac installer ZIP](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.zip), extract it and open the command. The installer creates **Video Studio (Release).app** on the Desktop. If Homebrew is missing, it asks before installing it.
+**Direct downloads:** [Windows EXE](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe) · [macOS installer](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.zip)
 
-The first setup downloads the ~790 MB asset bundle and installs any missing dependencies. Keep the setup window open; import and setup can take several minutes. Subsequent code updates download automatically and apply at the next launch.
+First setup downloads the ~790 MB asset bundle, installs missing tools using WinGet or Homebrew, and creates the Desktop launcher. Approve normal OS installation prompts when asked. The installers are unsigned.
 
 ## Manual install / troubleshooting
 Download the **Video-Studio-Universal.zip** starter bundle from [Releases](https://github.com/Steadfast11/Video-Studio/releases/tag/v1.0.0) and extract the full archive in a writable directory. The source checkout alone does not contain the large 3D and sound asset bundle.
