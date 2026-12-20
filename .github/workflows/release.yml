@@ -1,0 +1,27 @@
+name: Release verified updates
+on:
+  push:
+    tags:
+      - 'v[0-9]*'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test application and updater
+        run: |
+          for t in studio/tests/*.mjs; do node "$t"; done
+          node updates/update-regression.mjs
+      - name: Build release update
+        run: node tools/build-release.mjs "$GITHUB_REF_NAME"
+      - name: Publish update assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes --title "Video Studio $GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" release-output/Video-Studio-update.json release-output/Video-Studio-update-manifest.json --clobber

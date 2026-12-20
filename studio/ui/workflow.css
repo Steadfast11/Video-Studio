@@ -1,0 +1,84 @@
+body.workflow-mode{--case:#101115;--panel:#1b1c21;--hi:#24252c;--line:#34363f;--ink:#f6f6f8;--sub:#aaaab8;--go:#ff6856;--ok:#5adab0;--edge:none;--num:inherit;--head:system-ui;--r:8px;background:#101115;color:#f6f6f8;font:14px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color-scheme:dark}
+.workflow-mode #top{background:#16171b;box-shadow:none}
+.workflow-mode #view{padding:22px clamp(16px,3vw,60px) 80px}
+.workflow-mode :is(#rackbox,#make){max-width:1560px;margin-inline:auto;container-type:inline-size}
+.workflow-mode :is(button,select){background:#24252c;color:#e7e7ec;border:1px solid #3a3b44;font:550 13px system-ui;border-radius:8px;box-shadow:none;padding:8px 13px}
+.workflow-mode button:hover{background:#31333c;border-color:#565866}
+.workflow-mode button.go{background:#ff6958;color:#20100d;border-color:transparent;font-weight:700}
+.workflow-mode button.go:hover{background:#ff8673}
+.workflow-mode nav button{background:none;border:none;font-size:14px;border-radius:0;color:var(--sub)}
+.workflow-mode nav [aria-current]{color:white}
+.workflow-mode nav em{color:#ffc1b4;background:#502c2b}
+.workflow-mode .vu{display:none}
+.workflow-mode #meter{gap:0}
+.workflow-mode .disk b{font:600 15px system-ui}
+.workflow-mode #dock{background:#272830;color:white}
+.workflow-mode :is(h1,h2,.brand){font:650 21px/1.25 system-ui;letter-spacing:-.5px}
+.workflow-mode .brand{font-size:17px}
+#workflow svg{height:21px;width:21px;flex:none}
+.wf-line,#wf-info,#wf-running,#wf-state,.wf-top h1,#wf-mode button{display:flex;align-items:center;gap:10px}
+.wf-line,#wf-info{justify-content:space-between}
+.wf-line{padding:13px 18px;min-height:54px}
+.wf-top{padding:0 0 18px;flex-wrap:wrap}
+.wf-top h1{font-size:25px}
+.wf-top h1 svg{color:#ff7966;height:27px;width:27px}
+#wf-mode em{background:#545665;border-radius:10px;padding:3px;width:27px}
+#wf-mode em:after{content:"";display:block;background:white;width:10px;height:10px;border-radius:50%}
+#wf-mode [aria-checked=true] em{background:#288464}
+#wf-mode [aria-checked=true] em:after{margin-left:auto}
+.wf-grid{display:grid;grid-template-columns:minmax(300px, .85fr) minmax(580px,1.5fr);gap:18px}
+.wf-grid section{border:1px solid #303139;border-radius:14px;background:#191a1f;overflow:hidden;min-width:0}
+.wf-right{display:grid;gap:16px;min-width:0;grid-template-rows:auto 1fr}
+.wf-preview{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#wf-media{background:#09090c;position:relative;min-height:320px;display:grid;place-items:center;color:var(--sub)}
+#wf-media :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#wf-title,.wf-job strong,.wf-job small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#wf-title{padding:15px 18px}
+#wf-state{font-weight:600}
+#wf-state i{border-radius:50%;width:8px;height:8px;background:#ff715f;box-shadow:0 0 0 4px #ff715f20}
+.wf-preview .wf-line button{padding:0;display:flex;border:none;background:transparent;color:#aaaab8}
+#wf-running,#wf-info,.wf-job small,#wf-jobs details{font-size:12px;color:#b6b6c3}
+#wf-info{padding:10px 18px;flex-wrap:wrap}
+.wf-job{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 18px;border-top:1px solid #2b2c33;font-size:13px}
+.wf-job img{width:44px;height:42px;object-fit:cover;border-radius:7px}
+.wf-job small{margin-top:2px;text-transform:capitalize}
+#wf-jobs button,#wf-running button{padding:5px 11px;font-size:12px}
+#wf-jobs details{padding:10px 18px;border-top:1px solid #303139;max-height:185px;overflow:auto}
+#wf-jobs summary{cursor:pointer}
+#wf-jobs p{padding:5px 0}
+.workflow-mode .seg{background:#1b1c22}
+.workflow-mode .seg button{background:none;border:0;color:#b2b4c2}
+.workflow-mode .seg [aria-pressed=true]{color:white;background:#353741}
+.workflow-mode .ty{padding:0;border-radius:12px}
+.workflow-mode .ty span{font:600 14px/1.25 system-ui}
+.workflow-mode .ty[aria-selected=true]{box-shadow:0 0 0 2px var(--case),0 0 0 4px var(--go)}
+.workflow-mode .slip p{color:#b8b9c4}
+.workflow-mode .step button{width:auto}
+.workflow-mode .step output{font:600 16px/36px system-ui}
+.workflow-mode .warn{color:#ff927a}
+@container(max-width:930px){.wf-grid{grid-template-columns:1fr}#wf-media{height:350px}.wf-top h1{width:100%}.wf-top .sp{display:none}.wf-top{justify-content:flex-start}.wf-node>div{width:36px;border-radius:10px}.wf-node:not(:last-child):before{top:18px}.wf-node span{font-size:10px}.wf-node{min-width:40px}#wf-flow{overflow:auto}}
+.wf-waiting{color:var(--sub);font-weight:450;margin-left:8px}
+.wf-job small.wf-failed{color:#ffa292;text-transform:none}
+.workflow-mode .wf-job button:hover{border-color:#ff8c79}
+.workflow-mode .wf-line strong{font-weight:600}
+
+.wf-top h1 small{font:500 13px system-ui;letter-spacing:0;color:#aaaab8;border-left:1px solid var(--line);padding-left:14px}
+#wf-flow{height:245px;position:relative;overflow:hidden;background:#15161a;border-block:1px solid #303139}
+#workflow .wf-links{position:absolute;inset:0;width:100%;height:100%;stroke:#414249;stroke-width:1.5}
+.wf-links path{fill:none;vector-effect:non-scaling-stroke}
+.wf-links .wf-past{stroke:#73767f}
+.wf-links .wf-current{stroke:#d98970}
+.wf-block{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.wf-block>div{display:grid;place-items:center;position:relative;width:48px;height:48px;color:#9a9ca5;border:1px solid #41434b;border-radius:11px;background:#212227}
+.wf-block.done>div{color:#e5e5e8}
+.wf-block.active>div{color:#ed9b82;border-color:#d98970;background:#30231f}
+.wf-block span,.wf-block small{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 7px);font-size:12px;font-weight:500}
+.wf-block small{top:auto;bottom:calc(100% + 6px);font:11px Menlo,monospace;color:#999ba4}
+.wf-block b{position:absolute;right:-5px;bottom:-5px;background:#303237;color:#c6d5cb;border-radius:50%;width:16px;font:600 11px/16px system-ui}
+.wf-track{height:2px;background:#303139}
+#wf-fill{height:100%;background:#777b83}
+#wf-fill.moving{background:#d98970}
+.wf-waiting{color:var(--sub);font-weight:400;margin-left:8px}
+.wf-job small.wf-failed{color:#de9a87;text-transform:none}
+.workflow-mode button.go{background:#e48c73}
+@container(max-width:460px){.wf-block>div{width:36px;height:36px}.wf-block span{font-size:11px}.wf-top h1 small{font-size:12px}}

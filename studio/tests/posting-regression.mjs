@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'video-studio-post-test-'));
+process.env.STUDIO_DATA=path.join(root,'data');process.env.STUDIO_LIBRARY=path.join(root,'library');
+const {db,flush}=await import('../lib/store.mjs');
+const {call}=await import('../lib/actions.mjs');
+const {postable,postSummary,autoCandidates}=await import('../ui/posting.js');
+const {postPlanned}=await import('../lib/autopilot.mjs');
+function video(id,status,extra={}) {const v={id,status,kind:'short',text:{title:id,desc:'test',tags:[]},...extra}; fs.mkdirSync(path.join(process.env.STUDIO_LIBRARY,id),{recursive:true}); fs.writeFileSync(path.join(process.env.STUDIO_LIBRARY,id,'source.mp4'),Buffer.from('mock video bytes')); db.videos.push(v);return v;}
+const n=video('new','new',{outbox:true}), t=video('trash','trash'), done=video('already','posted'), ready=video('ready','ready'), running=video('uploading','ready',{uploading:.5}), planned=video('planned','planned',{planAt:Date.now()+3600000});
+assert.equal(postable(n),false);assert.equal(postable(t),false);assert.equal(postable(ready),true);assert.equal(postable(running),false);
+const offline=await call('post',{ids:['new','trash','already','ready','ready','uploading']});assert.equal(offline.waiting,1);assert.equal(ready.outbox,true);assert.equal(t.outbox,undefined);assert.equal(offline.results.length,4);assert.match(postSummary(offline).text,/needs review/);console.log('PASS offline validation, dedupe, readable outcome');
+fs.writeFileSync(path.join(process.env.STUDIO_DATA,'youtube-client.json'),JSON.stringify({installed:{client_id:'TEST'}}));fs.writeFileSync(path.join(process.env.STUDIO_DATA,'youtube-token.json'),JSON.stringify({refresh_token:'TEST',access_token:'TEST',exp:Date.now()+3600000,channel:{id:'test',title:'Fake channel'}}));
+let calls=[], uploadNumber=0;
+globalThis.fetch=async (url,o)=>{calls.push({url,method:o.method});if(url.startsWith('https://www.googleapis.com/upload/youtube/v3/videos')){const b=JSON.parse(o.body);calls.at(-1).body=b;return new Response('',{status:200,headers:{location:'https://mock.invalid/'+(++uploadNumber)}})}if(url.startsWith('https://mock.invalid/'))return new Response(JSON.stringify({id:'mock'+uploadNumber,status:{privacyStatus:'public'}}),{status:200});throw Error('Unexpected fetch, outbound request forbidden');};
+db.settings.privacy='public';
+const online=await call('post',{ids:['new','trash','already','ready','ready','uploading']});assert.equal(online.posted,1);assert.equal(calls.length,2);assert.equal(ready.status,'posted');assert.equal(n.status,'new');assert.equal(t.status,'trash');assert.equal(calls[0].body.status.privacyStatus,'public');console.log('PASS mocked upload only approved video; no duplicate, no trashed content');
+assert.equal(autoCandidates(db.videos)[0].id,'planned');await postPlanned();assert.equal(calls.length,2);db.settings.autopilot.on=true;db.settings.autopilot.post=true;
+await postPlanned();assert.equal(calls.length,4);assert.equal(planned.status,'posted');assert.equal(calls[2].body.status.privacyStatus,'private');assert.ok(calls[2].body.status.publishAt);await postPlanned();assert.equal(calls.length,4);console.log('PASS autopost gated, uploads planned video exactly once with publish time');
+const fail=video('fail','planned',{planAt:Date.now()+7200000});globalThis.fetch=async()=>new Response('mock denied',{status:403});await postPlanned();assert.match(fail.error,/YouTube refused/);assert.equal(fail.status,'planned');assert.equal(fail.uploading,0);assert.equal(autoCandidates(db.videos).length,0);console.log('PASS failure stays planned, no automatic retry storm');flush();fs.rmSync(root,{recursive:true,force:true});console.log('ALL POSTING REGRESSION TESTS PASSED');process.exit(0);

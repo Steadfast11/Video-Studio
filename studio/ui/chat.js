@@ -1,0 +1,12 @@
+// The Claude panel. It calls the same functions as the buttons.
+import { $, S, esc, api, guard, toast, n } from './core.js'; import { postSummary } from './posting.js';
+const T = { overview: 'Looked around', make_videos: 'Started videos', edit_video: 'Changed the cut', set_text: 'Wrote the text', plan_auto: 'Made the plan', accept: 'Approved and planned', post: 'Wants to post' };
+export function chat() {
+  const L = $('#log'); L.innerHTML = (S.chat.length ? S.chat.map((m) => `<div class="${m.who}" ${m.input ? `title="${esc(m.input)}"` : ''}>${esc(m.who === 'tool' ? T[m.text] || m.text.replace(/_/g, ' ') : m.text)}</div>`).join('') : `<p class="s">It can do everything the buttons do. You can write in Uzbek.</p><div class="hint">${['Make 3 very different Shorts', 'Which videos have a problem?', 'Cut the first 2 seconds from the newest video', 'Write a better title for every new video'].map((t) => `<button data-hint>${t}</button>`).join('')}</div>`) + S.approvals.map((a) => `<div class="ask">${esc(a.text)}?<span class="row"><button class="go" data-do="yes" data-id="${a.id}">Yes</button><button data-do="no" data-id="${a.id}">No</button></span></div>`).join('');
+  L.scrollTop = L.scrollHeight; $('#cstate').textContent = S.agent.ready ? (S.agent.busy ? 'working…' : '') : 'not installed here'; $('#send').textContent = S.agent.busy ? 'Stop' : 'Send'; $('#dock').classList.toggle('busy', !!S.agent.busy || S.approvals.length > 0);
+}
+export const openChat = (on = document.body.classList.contains('nochat')) => { document.body.classList.toggle('nochat', !on); $('#dock').setAttribute('aria-expanded', on); localStorage.chat = on ? 1 : ''; dispatchEvent(new Event('resize')); if (on) $('#msg').focus(); };
+export const say = (t) => guard(async () => { if (S.agent.busy && !t) return api('/api/chat/stop'); const m = $('#msg'), x = t || m.value; if (!x.trim()) return; openChat(true); await api('/api/chat', { text: x }); if (!t) m.value = ''; });
+export const posted = r => {const s=postSummary(r); toast(s.text,{bad:s.bad});};
+export const acts = { chatnew: () => api('/api/chat/new'), yes: (b) => api('/api/approval/' + b.dataset.id, { yes: true }).then((r) => (r?.message || r?.results ? posted(r) : toast('Done'))), no: (b) => api('/api/approval/' + b.dataset.id, { yes: false }) };
+$('#msg').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.agent.busy) say(); } };

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate ASMR</title>
+<style>
+html,body{margin:0;height:100%;background:#060607;overflow:hidden;font-family:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif}
+#wrap{position:relative;height:100vh;aspect-ratio:9/16;margin:0 auto;max-width:100vw}
+#c{width:100%;height:100%;display:block}
+#count{position:absolute;top:11%;left:0;right:0;text-align:center;color:#ffe9bf;font-weight:800;font-size:7.5vh;letter-spacing:-.02em;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.6);pointer-events:none}
+#count.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1.35);opacity:.2}100%{transform:scale(1);opacity:1}}
+#ui{position:absolute;inset:auto 0 6% 0;display:flex;gap:12px;justify-content:center;transition:opacity .3s}
+#ui.hide{opacity:0;pointer-events:none}
+#ui button{font:600 16px system-ui;padding:12px 22px;border-radius:999px;border:1px solid #5a4a2a;background:#1a1610;color:#ffe2a8;cursor:pointer}
+#ui button:hover{background:#2a2216}
+</style></head>
+<body><div id="wrap"><canvas id="c"></canvas><div id="count"></div>
+<div id="ui"><button id="play">▶ Play</button><button id="rec">● Record video</button></div></div>
+<script type="module">/*BUNDLE*/</script></body></html>
