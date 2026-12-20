@@ -32,3 +32,5 @@ domino/out/
 installers/*.exe
 installers/*.obj
 installers/*.res
+
+.tools/

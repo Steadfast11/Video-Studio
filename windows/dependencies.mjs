@@ -1,6 +1,5 @@
 // Local, pinned Windows prerequisites. No WinGet or Microsoft Store required.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
@@ -18,9 +17,9 @@ function download(url,dest,sha){
  if(sha&&crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex')!==sha)throw Error('Checksum mismatch for '+path.basename(dest));
 }
 function ps(script,vars){
- checked('powershell.exe',['-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+script],{env:{...process.env,...vars}});
+ checked('powershell.exe',['-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+script],{env:{...process.env,PSModulePath:'',...vars}});
 }
-function expand(zip,dest){ps('Expand-Archive -LiteralPath $env:VS_ZIP -DestinationPath $env:VS_DEST -Force',{VS_ZIP:zip,VS_DEST:dest});}
+function expand(zip,dest){fs.mkdirSync(dest,{recursive:true});checked('tar.exe',['-xf',zip,'-C',dest]);}
 function verify(exe,args){try{return fs.existsSync(exe)&&spawnSync(exe,args,{stdio:'ignore',windowsHide:true}).status===0;}catch{return false;}}
 function unpack(name,filename,findExe){
  const dest=path.join(tools,name),tmp=fs.mkdtempSync(path.join(tools,name+'-'));
