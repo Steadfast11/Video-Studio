@@ -1,7 +1,12 @@
 # Video Studio
 Local 3D physics and simulation video production studio. macOS (Apple Silicon) and Windows 11 x64. Original generation, rendering, editing, review, scheduling, analytics, and optional YouTube uploading. Runs on the computer, not a hosted web service.
 
-## Download and install
+## One-click install (recommended)
+Download your platform's small installer from the [latest release](https://github.com/Steadfast11/Video-Studio/releases/latest): **Install-Video-Studio-Windows.cmd** or **Install-Video-Studio-macOS.command**. Run it once. It downloads and verifies the full starter bundle, installs missing dependencies through Windows Package Manager or Homebrew (review normal installer prompts), applies the latest verified update, and creates a desktop shortcut. First setup can take several minutes.
+
+For a manually extracted older starter bundle, use the installer instead. On Mac, executable permission may need to be restored with chmod +x in Terminal because this is an unsigned script.
+
+## Manual install / troubleshooting
 Download the **Video-Studio-Universal.zip** starter bundle from [Releases](https://github.com/Steadfast11/Video-Studio/releases/tag/v1.0.0) and extract the full archive in a writable directory. The source checkout alone does not contain the large 3D and sound asset bundle.
 
 - **Windows 11:** See README-WINDOWS.md, run `Setup-Windows.cmd` once, then `Start-Video-Studio.cmd`.

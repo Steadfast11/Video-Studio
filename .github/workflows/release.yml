@@ -6,22 +6,57 @@ on:
 permissions:
   contents: write
 jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native Windows EXE
+        shell: pwsh
+        run: |
+          $v = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $v) { throw "MSVC not found" }
+          $dev = Join-Path $v 'Common7\Tools\VsDevCmd.bat'
+          $build = @"
+          @call "$dev" -arch=x64 -host_arch=x64
+          @if errorlevel 1 exit /b 1
+          @cd /d "$pwd\installers"
+          @rc /nologo /fo installer.res installer.rc
+          @if errorlevel 1 exit /b 1
+          @cl /nologo /O2 /MT installer.c installer.res /link /out:Video-Studio-Setup.exe
+          "@
+          Set-Content -Path build-installer.cmd -Value $build -Encoding ascii
+          cmd.exe /d /c build-installer.cmd
+          if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+          & .\installers\Video-Studio-Setup.exe --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Installer self-test failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: installers/Video-Studio-Setup.exe
   publish:
+    needs: build-windows
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: release-output
       - name: Test application and updater
         run: |
           for t in studio/tests/*.mjs; do node "$t"; done
           node updates/update-regression.mjs
       - name: Build release update
-        run: node tools/build-release.mjs "$GITHUB_REF_NAME"
+        run: |
+          node tools/build-release.mjs "$GITHUB_REF_NAME"
+          cd installers && zip -q ../release-output/Install-Video-Studio-macOS.zip Install-Video-Studio-macOS.command
       - name: Publish update assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes --title "Video Studio $GITHUB_REF_NAME"
-          gh release upload "$GITHUB_REF_NAME" release-output/Video-Studio-update.json release-output/Video-Studio-update-manifest.json --clobber
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --generate-notes --title "Video Studio $GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" release-output/Video-Studio-update.json release-output/Video-Studio-update-manifest.json release-output/Video-Studio-Setup.exe installers/Install-Video-Studio-Windows.cmd installers/Install-Video-Studio-macOS.command release-output/Install-Video-Studio-macOS.zip --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

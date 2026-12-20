@@ -28,3 +28,7 @@ domino/lab/sfx/bank/**/*.wav
 domino/lab/sfx/bank/**/*.mp3
 domino/lab/sfx/bank/**/*.ogg
 domino/out/
+
+installers/*.exe
+installers/*.obj
+installers/*.res
