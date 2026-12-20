@@ -1,10 +1,31 @@
 # Video Studio
 Local 3D physics and simulation video production studio. macOS (Apple Silicon) and Windows 11 x64. Original generation, rendering, editing, review, scheduling, analytics, and optional YouTube uploading. Runs on the computer, not a hosted web service.
 
-## One-click install (recommended)
-Download your platform's small installer from the [latest release](https://github.com/Steadfast11/Video-Studio/releases/latest): **Install-Video-Studio-Windows.cmd** or **Install-Video-Studio-macOS.command**. Run it once. It downloads and verifies the full starter bundle, installs missing dependencies through Windows Package Manager or Homebrew (review normal installer prompts), applies the latest verified update, and creates a desktop shortcut. First setup can take several minutes.
+## Quick install — one command
 
-For a manually extracted older starter bundle, use the installer instead. On Mac, executable permission may need to be restored with chmod +x in Terminal because this is an unsigned script.
+Copy and paste **one** command for your operating system. The installer checks for Node.js, Python, FFmpeg/FFprobe, Godot and Chrome (or Edge on Windows), installs missing dependencies through WinGet or Homebrew, downloads and verifies Video Studio, and places a launcher on your Desktop. Approve normal OS installation prompts when asked.
+
+### Windows 11 — PowerShell
+
+Open PowerShell and paste:
+
+```powershell
+$ErrorActionPreference='Stop'; $p=Join-Path $env:TEMP 'Video-Studio-Setup.exe'; Invoke-WebRequest -UseBasicParsing 'https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe' -OutFile $p; & $p
+```
+
+Or [download the Windows Setup.exe](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe) and double-click it. The installer is unsigned. A desktop shortcut points to the installed VideoStudio.exe.
+
+### macOS — Terminal
+
+Open Terminal and paste:
+
+```bash
+p="$HOME/Downloads/Install-Video-Studio-macOS.command"; mkdir -p "$HOME/Downloads" && curl -fL --retry 2 'https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.command' -o "$p" && chmod +x "$p" && "$p"
+```
+
+Or [download the Mac installer ZIP](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.zip), extract it and open the command. The installer creates **Video Studio (Release).app** on the Desktop. If Homebrew is missing, it asks before installing it.
+
+The first setup downloads the ~790 MB asset bundle and installs any missing dependencies. Keep the setup window open; import and setup can take several minutes. Subsequent code updates download automatically and apply at the next launch.
 
 ## Manual install / troubleshooting
 Download the **Video-Studio-Universal.zip** starter bundle from [Releases](https://github.com/Steadfast11/Video-Studio/releases/tag/v1.0.0) and extract the full archive in a writable directory. The source checkout alone does not contain the large 3D and sound asset bundle.
@@ -23,7 +44,10 @@ Use this clean repository as the shared source. Do not commit personal productio
 ## YouTube
 New installations start with empty data and no connected accounts. The recipient sets up their own Google Cloud YouTube Data API v3 Desktop OAuth client, saves it privately to `studio/data/youtube-client.json`, signs in from Channel and chooses upload settings. Automatic generation and posting are disabled by default, and uploads are private by default. Review videos before enabling scheduling or automatic posting. Do not share client secrets, tokens or login files.
 
-## Attribution and privacy
-See THIRD-PARTY-NOTICES.md and original asset-credit files. Original assets' licenses apply independently. Do not commit `studio/data/`, `studio/library/`, `studio/export/`, `studio/agent/`, platform runtime-local files, venvs, caches or generated output. The original owner's personal data is absent.
+## License and attribution
+The original Video Studio source code is distributed under the [MIT License](LICENSE). This does not relicense third-party 3D models, recordings, libraries, fonts, or other bundled assets; their original licenses and attribution requirements continue to apply. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the original asset-credit files.
+
+## Privacy
+ Do not commit `studio/data/`, `studio/library/`, `studio/export/`, `studio/agent/`, platform runtime-local files, venvs, caches or generated output. The original owner's personal data is absent.
 
 The source and update mechanism were tested against offline fixtures and a clean local backend on macOS. Windows GPU rendering and the recipient's dependency installation have not been independently tested on Windows hardware.
