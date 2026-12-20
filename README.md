@@ -1,14 +1,14 @@
 # Video Studio
-Local 3D physics and simulation video production studio. macOS (Apple Silicon) and Windows 11 x64. Original generation, rendering, editing, review, scheduling, analytics, and optional YouTube uploading. Runs on the computer, not a hosted web service.
+Local 3D physics and simulation video production studio. macOS (Apple Silicon) and Windows 10 and Windows 11 (64-bit). Original generation, rendering, editing, review, scheduling, analytics, and optional YouTube uploading. Runs on the computer, not a hosted web service.
 
 ## Quick install
 
 Copy and paste the command for your OS. It installs everything needed and adds Video Studio to your Desktop.
 
-### Windows (PowerShell)
+### Windows 10 / 11 (CMD)
 
-```powershell
-$p="$env:TEMP\Video-Studio-Setup.exe"; iwr https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe -OutFile $p -ErrorAction Stop; & $p
+```cmd
+curl.exe -fL https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe -o "%TEMP%\Video-Studio-Setup.exe" && "%TEMP%\Video-Studio-Setup.exe"
 ```
 
 ### macOS (Terminal)
@@ -19,12 +19,12 @@ f=$(mktemp); curl -fL https://github.com/Steadfast11/Video-Studio/releases/lates
 
 **Direct downloads:** [Windows EXE](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Video-Studio-Setup.exe) · [macOS installer](https://github.com/Steadfast11/Video-Studio/releases/latest/download/Install-Video-Studio-macOS.zip)
 
-First setup downloads the ~790 MB asset bundle, installs missing tools using WinGet or Homebrew, and creates the Desktop launcher. Approve normal OS installation prompts when asked. The installers are unsigned.
+First setup downloads the ~790 MB asset bundle, installs missing tools using WinGet or Homebrew, and creates the Desktop launcher. Windows 10 requires version 1809 or newer and the Microsoft App Installer (WinGet) for automatic dependency installation; current Windows 10 updates are recommended. Approve normal OS installation prompts when asked. The installers are unsigned.
 
 ## Manual install / troubleshooting
 Download the **Video-Studio-Universal.zip** starter bundle from [Releases](https://github.com/Steadfast11/Video-Studio/releases/tag/v1.0.0) and extract the full archive in a writable directory. The source checkout alone does not contain the large 3D and sound asset bundle.
 
-- **Windows 11:** See README-WINDOWS.md, run `Setup-Windows.cmd` once, then `Start-Video-Studio.cmd`.
+- **Windows 10 / 11 (64-bit):** See README-WINDOWS.md, run `Setup-Windows.cmd` once, then `Start-Video-Studio.cmd`.
 - **macOS:** Install Node.js 22+, Python 3.12, FFmpeg/FFprobe, standard Godot 4.8 and Google Chrome. Homebrew can help with the first three. Official download pages: [Node](https://nodejs.org/en/download), [Python](https://www.python.org/downloads/), [FFmpeg](https://ffmpeg.org/download.html), [Godot](https://godotengine.org/download/), [Chrome](https://www.google.com/chrome/). Run `Setup-macOS.command` once, then `Start-Video-Studio.command` (or run them in Terminal). The setup creates a local virtual environment, installs npm and Python dependencies, imports assets and runs tests. Keep the launcher terminal open. This is an unsigned source distribution, not a notarized native installer.
 
 Both operating systems use the same backend and browser UI. A Vulkan-capable GPU, 16 GB RAM and at least 15 GB free disk are recommended for rendering.

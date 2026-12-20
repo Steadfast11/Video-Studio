@@ -1,9 +1,9 @@
-# Video Studio — Windows 11, Clean Edition
+# Video Studio — Windows 10 / 11, Clean Edition
 
 Portable local desktop-style application. All original rendering engines, UI, editor, planning, analytics, and YouTube integration are included. The copy contains NO previous videos, account IDs, OAuth credentials, chat history, owner settings or local session keys. User data is created on first launch. Autopilot and posting are OFF; upload visibility defaults to Private.
 
 ## Install (once)
-1. Extract the entire ZIP into a normal writable folder, such as Documents\Video-Studio-Windows11. Do not run from inside the archive. Allow at least 15 GB free disk and preferably 16 GB RAM, a Vulkan-capable graphics driver, and Windows 11 x64.
+1. Extract the entire ZIP into a normal writable folder, such as Documents\Video-Studio-Windows11. Do not run from inside the archive. Allow at least 15 GB free disk and preferably 16 GB RAM, a Vulkan-capable graphics driver, and 64-bit Windows 10 (1809+) or Windows 11.
 2. Install Node.js 22+ (LTS recommended) from https://nodejs.org/en/download and Python 3.12 from https://www.python.org/downloads/ (enable PATH).
 3. Install FFmpeg and FFprobe, with both executables on PATH: https://ffmpeg.org/download.html
 4. Download Godot 4.8 standard Windows build (not .NET) from https://godotengine.org/download/windows/ and extract both executable files together. Use the _console.exe if available. Prepare Chrome or Microsoft Edge, installed normally.

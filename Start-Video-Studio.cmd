@@ -6,6 +6,12 @@ node -e "process.exit(Number(process.versions.node.split('.')[0])>=22?0:1)"
 if errorlevel 1 goto installnode
 goto launch
 :installnode
+where winget.exe >nul 2>&1
+if errorlevel 1 (
+  start "" "ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1"
+  echo Install Microsoft App Installer, then rerun this launcher.
+  goto failed
+)
 echo Installing Node.js LTS using Windows Package Manager...
 winget install --id OpenJS.NodeJS.LTS --exact --source winget
 if errorlevel 1 goto failed

@@ -2,7 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title Video Studio - One click setup
 set "VSROOT=%LOCALAPPDATA%\Video-Studio"
-echo Video Studio: one-click install for Windows 11.
+echo Video Studio: one-click install for Windows 10 and Windows 11 (64-bit).
 echo Installs missing Node, Python, FFmpeg and Godot from Windows Package Manager; please approve normal OS prompts.
 if exist "%VSROOT%\version.json" goto node
 if exist "%VSROOT%" (echo An existing incomplete install exists at "%VSROOT%". Move it aside before trying again. & goto fail)
@@ -16,6 +16,13 @@ node -e "process.exit(Number(process.versions.node.split('.')[0])>=22?0:1)"
 if errorlevel 1 goto installnode
 goto update
 :installnode
+where winget.exe >nul 2>&1
+if errorlevel 1 (
+  echo Microsoft App Installer is needed on Windows 10 or 11 to install missing prerequisites.
+  start "" "ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1"
+  echo Install or update App Installer from the Microsoft Store, then run this setup again.
+  goto fail
+)
 winget install --id OpenJS.NodeJS.LTS --exact --source winget
 if errorlevel 1 goto fail
 set "PATH=%ProgramFiles%\nodejs;%PATH%"
