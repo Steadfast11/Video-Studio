@@ -19,3 +19,15 @@ for(const [exe,args] of [
  if(r.error||r.status!==0||/SCRIPT ERROR/.test(r.stderr+r.stdout))throw Error(String(r.error||'Physics smoke check failed')+' '+r.stderr+' '+r.stdout);
 }
 console.log('PASS installed physics scripts and Python runtime');
+const {planStudy}=await import('../studio/lib/studies.mjs');
+const {tmpdir}=await import('node:os');
+const tmp=fs.mkdtempSync(path.join(tmpdir(),'studio-shot-'));
+try{
+ const chain=path.join(tmp,'study.json');
+ fs.writeFileSync(chain,JSON.stringify(planStudy('softness',{seed:42}).recipe));
+ const check=spawnSync(env.GODOT,['--headless','--path',path.join(root,'domino'),'--fixed-fps','24','res://lab.tscn'],{env:{...env,OUT:tmp,CHAIN:chain,SIZE:'180x320',FPS:'24'},encoding:'utf8',timeout:90000});
+ if(check.status!==0||/SCRIPT ERROR/.test(check.stderr+check.stdout))throw Error('Simulation failed '+check.stderr);
+ const {facts,events}=JSON.parse(fs.readFileSync(path.join(tmp,'events.json')));
+ if(facts.steps.length!==5||!events.length||facts.steps.some(s=>s.errors||!(s.peak>0)))throw Error('Invalid softness simulation');
+ console.log('PASS installed 5-stage physics simulation');
+}finally{fs.rmSync(tmp,{recursive:true,force:true});}

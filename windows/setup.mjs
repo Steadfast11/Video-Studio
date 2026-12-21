@@ -19,8 +19,8 @@ try{
  if(!where('npm.cmd'))throw Error('Node.js npm is missing. Reinstall Node.js 22+.');
  checked('cmd.exe',['/d','/c','npm.cmd','ci','--no-audit','--no-fund'],{cwd:path.join(root,'plate-asmr','auto')});
  const env=runtimeEnv(c);
- console.log('Importing Godot assets; first run may take several minutes.');
- checked(c.godot,['--headless','--editor','--path',path.join(root,'domino'),'--import'],{env});
+ console.log('Checking procedural physics scenes.');
+ checked(c.godot,['--headless','--path',path.join(root,'domino'),'--script','res://lab/study.gd','--check-only'],{env});
  for(const test of fs.readdirSync(path.join(root,'studio','tests')).filter(f=>f.endsWith('.mjs')))checked(process.execPath,[path.join(root,'studio','tests',test)],{env});
  checked(process.execPath,[path.join(root,'updates','update-regression.mjs')],{env});
  fs.writeFileSync(config,JSON.stringify(c,null,2));
