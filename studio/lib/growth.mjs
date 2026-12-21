@@ -25,7 +25,12 @@ const W = {
   cut: () => ({ t: ['SLICE', 'WHAT IS INSIDE?', 'SO SOFT'], q: 'What should be inside the next cube?', s: 'Satisfying Sounds' }), field: () => ({ t: ['11,000 DOMINOES', 'WHAT IS IT?', 'ONE PUSH'], q: 'When did you see the picture?', s: 'Domino Chains' }),
   compile: (r, f, v) => ({ t: [`${Math.round(v.dur / 60)} MINUTES`, `${r.parts?.length || ''} VIDEOS`, 'DO NOT STOP'], q: 'Which part was the best?', s: 'Long Videos' }) };
 const ONE = { states: 'state', countries: 'country', months: 'birth month', zodiac: 'zodiac sign', letters: 'first letter', ages: 'age', colors: 'color' }, one = (r) => ONE[r.castId] || 'one';
-export const words = (v) => { const f = v.facts || {}; try { return (W[v.engine] || (() => ({ t: ['WATCH THIS', 'WAIT FOR IT', 'HOW?'], q: 'What should I try next?', s: 'Simulations' })))(v.recipe, f, v); } catch { return { t: ['WATCH THIS', 'WAIT FOR IT', 'HOW?'], q: 'What should I try next?', s: 'Simulations' }; } };
+export const words = (v) => {
+ if(v.recipe?.type==='study'){
+  const {steps,parts}=v.recipe, title=parts[0].title;
+  return {t:parts.length>1?[parts.length+' TESTS','3D PHYSICS',title]:[title,steps[0].label,steps.at(-1).label],q:'Which result surprised you?',s:'Physics Studio'};
+ }
+ const f = v.facts || {}; try { return (W[v.engine] || (() => ({ t: ['WATCH THIS', 'WAIT FOR IT', 'HOW?'], q: 'What should I try next?', s: 'Simulations' })))(v.recipe, f, v); } catch { return { t: ['WATCH THIS', 'WAIT FOR IT', 'HOW?'], q: 'What should I try next?', s: 'Simulations' }; } };
 export function chapters(v) {   // YouTube needs 3 or more, the first at 0:00, each 10 s or longer
   const c = (v.recipe?.parts || []).map((p) => ({ t: p.at, n: p.title })).concat(v.facts?.chapters || []), o = []; for (const x of c) { const p = o[o.length - 1]; if (p && x.t - p.t < 10) continue; o.push({ t: o.length ? x.t : 0, n: x.n }); } if (o.length && v.dur - o[o.length - 1].t < 10) o.pop(); return v.edited || o.length < 3 ? [] : o;
 }

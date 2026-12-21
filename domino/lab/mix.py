@@ -26,7 +26,11 @@ def put(k,t,r,g,pan,hard):
 TUNED={'note','ding'};LONG={'cheer','aww','horn'}
 for e in d['events']:
   k,t,v,r,p=e['s'],e['t'],e['v'],min(4,max(.2,e['r'])),e['p'];hard=float(np.clip(.25+v*1.1,.3,1))
-  if k in TUNED:put(k,t,r,v,p,1)
+  if k=='motor':
+    i=round(SR*t); u=np.arange(min(M.shape[1]-i,round(.21*SR)))/SR
+    phase=2*np.pi*r*(65*u+6*u*u)
+    M[:,i:i+len(u)]+=v*np.sin(np.pi*u/.21)**2*(.23*np.sin(phase)+.12*np.sin(phase*2)+.045*np.sin(phase*7)+.02*rg.normal(size=len(u)))
+  elif k in TUNED:put(k,t,r,v,p,1)
   elif k in LONG:put(k,t,rg.uniform(.97,1.03),v,p,1)
   else:
     put(k,t,r*rg.uniform(.94,1.06),v*rg.uniform(.85,1.1),p,hard)

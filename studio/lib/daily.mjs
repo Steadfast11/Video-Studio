@@ -1,3 +1,4 @@
+import {ids} from './studies.mjs';
 // The release day is a New York calendar day, independent of the Mac time zone.
 import { eastern } from './growth.mjs';
 import { db, save, flush } from './store.mjs';
@@ -27,9 +28,7 @@ export function dailyStatus() {
 const times=['09:00','12:00','15:00','18:00','21:00'];
 export function batch(day) {
   const date=new Date(day+'T12:00:00'), serial=Math.floor(Date.parse(day)/86400000);
-  const variety=['race','arena','double','merge','giant','floors','wall','domino'];
-  const choices=variety;
-  const engines=['plate',choices[serial%choices.length],'cut',choices[(serial+3)%choices.length],'tower'];
+  const engines=times.map((_,i)=>ids[(serial*5+i)%ids.length]);
   const slots=times.map((time,i)=>{
     let at=eastern(date,time);
     while (db.videos.some(v=>Math.abs((v.planAt||0)-at)<20*60000)) at+=30*60000;
@@ -104,14 +103,15 @@ export async function dailyTick(call,now=Date.now()) {
       if (slot.stop||v?.yt?.id||v?.uploading||job&&active(job)) continue;
       if (slot.at<=now+15*60000) { slot.stop='Missed time'; update(); continue; }
       if (job?.status==='cancelled' || v?.status==='trash') {slot.stop='Cancelled';update();continue;}
-      const rejected=v && (v.kind!==slot.kind || (slot.kind==='long' && (!v.facts?.winner || v.dur<360 || v.dur>720)) || !v.check || v.check.warnings?.length);
+      const rejected=v && (v.kind!==slot.kind || (slot.kind==='long' && (v.dur<480 || v.dur>720)) || !v.check || v.check.warnings?.length);
       if (!v||rejected) {
         if(db.jobs.some(active)) continue;
         if (rejected||job) {
           if (slot.attempt>=2) {slot.stop='Review needed';update();continue;}
           slot.attempt++;
         }
-        add({type:'make',engine:slot.engine,opts:slot.kind==='long'?{kind:'long',rounds:18}:{kind:'short'},auto:true,daily:slot.key,attempt:slot.attempt});
+        if(!ids.includes(slot.engine))slot.engine=batch(d.day).slots[d.slots.indexOf(slot)].engine;
+        add({type:'make',engine:slot.engine,opts:slot.kind==='long'?{kind:'long'}:{kind:'short'},auto:true,daily:slot.key,attempt:slot.attempt});
         update();
         continue;
       }

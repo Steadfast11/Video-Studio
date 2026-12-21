@@ -9,3 +9,13 @@ try{
  if(!ready)throw Error('Backend failed health check');
  console.log('PASS Windows installed runtime and live Studio UI');
 }finally{server.kill();}
+// Verify the installed physics scripts and the bundled QA runtime without a GPU.
+const {spawnSync}=await import('node:child_process');
+for(const [exe,args] of [
+ [env.STUDIO_PYTHON,['-c','import numpy, scipy, PIL, ast, pathlib; ast.parse(pathlib.Path("studio/lib/study-check.py").read_text(encoding="utf8"))']],
+ [env.GODOT,['--headless','--path',path.join(root,'domino'),'--script','res://lab/study.gd','--check-only']]
+]){
+ const r=spawnSync(exe,args,{env,cwd:root,encoding:'utf8',timeout:60000});
+ if(r.error||r.status!==0||/SCRIPT ERROR/.test(r.stderr+r.stdout))throw Error(String(r.error||'Physics smoke check failed')+' '+r.stderr+' '+r.stdout);
+}
+console.log('PASS installed physics scripts and Python runtime');

@@ -29,6 +29,10 @@ Download the **Video-Studio-Universal.zip** starter bundle from [Releases](https
 
 Both operating systems use the same backend and browser UI. A Vulkan-capable GPU, 16 GB RAM and at least 15 GB free disk are recommended for rendering.
 
+## Physics Studio
+
+Choose one of 18 controlled experiments. Shorts use 4-second stages in portrait 1080p60. A landscape showcase opens with your chosen experiment and includes 16 more, with six seconds per stage. Enter a seed to repeat a recipe or leave it blank for a new variation. The renderer saves recipe.json and source.events.json with the video. Legacy clips stay in the library. New orders, Daily 5 and Autopilot use the physics catalog.
+
 ## Updates
 The launcher checks the **stable GitHub releases** automatically on startup and every 30 minutes while running. Newer releases are downloaded from this repository, verified against SHA-256 checksums, and installed on the next launch only, never while a render or upload is active. A backup is retained for rollback. Credentials, videos, history, user preferences, local runtime configuration and static 3D/audio assets are never replaced by code updates. No user data is sent to GitHub. To opt out, set STUDIO_NO_UPDATE=1 before starting. If offline, the installed version starts normally.
 

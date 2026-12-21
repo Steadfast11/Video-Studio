@@ -11,8 +11,8 @@ export const full = () => { const A = db.settings.autopilot, w = db.videos.filte
 // good types more often, bad ones never, not the same one twice in a row, new ones get a fair try
 export function choose() {
   const A = db.settings.autopilot, sc = scores(), wk = Date.now() - 7 * 864e5, isLong = (j) => j.opts?.kind === 'long' || ENGINES[j.engine]?.kinds?.length === 1 && ENGINES[j.engine].kinds[0] === 'long', longs = db.jobs.filter((j) => j.auto && isLong(j) && j.created > wk && j.status !== 'failed').length, shortsFull = db.videos.filter((v) => v.auto && v.kind === 'short' && ['new', 'ready', 'planned'].includes(v.status)).length >= A.perDay * 7;
-  const long = longs < A.longPerWeek && (shortsFull || Math.random() < A.longPerWeek / 7 / Math.max(1, A.perDay) * 1.6), kind = long ? 'long' : 'short', last = [...db.jobs].reverse().filter((j) => j.type === 'make').map((j) => j.engine), T = all().filter((e) => e.kinds.includes(kind) && (A.types.length ? A.types.includes(e.id) : !retired(e.id))); if (!T.length) return null;
-  const w = T.map((e) => { const i = last.indexOf(e.id); return weight(e.id, kind, sc) * (i < 0 ? 1.4 : i < 2 ? .02 : Math.min(1.3, .25 + i * .09)) * (long && e.id === 'tower' ? 4 : 1); }); let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < w.length - 1 && (r -= w[k]) > 0) k++;
+  const long = longs < A.longPerWeek && (shortsFull || Math.random() < A.longPerWeek / 7 / Math.max(1, A.perDay) * 1.6), kind = long ? 'long' : 'short', last = [...db.jobs].reverse().filter((j) => j.type === 'make').map((j) => j.engine), T = all().filter((e) => e.kinds.includes(kind) && (A.types.some(id=>ENGINES[id]&&!ENGINES[id].hidden) ? A.types.includes(e.id) : !retired(e.id))); if (!T.length) return null;
+  const w = T.map((e) => { const i = last.indexOf(e.id); return weight(e.id, kind, sc) * (i < 0 ? 1.4 : i < 2 ? .02 : Math.min(1.3, .25 + i * .09)); }); let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < w.length - 1 && (r -= w[k]) > 0) k++;
   return { engine: T[k].id, opts: long && T[k].kinds.includes('short') ? { kind: 'long' } : {} };
 }
 let sending = false;

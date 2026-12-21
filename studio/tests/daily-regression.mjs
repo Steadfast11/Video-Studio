@@ -1,3 +1,4 @@
+import {ids} from '../lib/studies.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -29,7 +30,7 @@ try {
  const d=db.settings.daily;
  assert.deepEqual(d.slots.map(s=>s.kind),['short','short','short','short','long']);
  assert.equal(new Set(d.slots.map(s=>s.engine)).size,5);
- assert.equal(d.slots[4].engine,'tower');
+ assert(d.slots.every(s=>ids.includes(s.engine)));
  switchDaily(true,false,now);
  assert.equal(d,db.settings.daily);
  for(const [i,s] of d.slots.entries()){
